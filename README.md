@@ -1,6 +1,6 @@
 # Jat Gadgets · Where Tech Meets Trust
 
-Live: **https://jatgadgets.pages.dev** (Cloudflare Pages)
+Live: **https://jatgadgets-8l4.pages.dev** (Cloudflare Pages project `jatgadgets`; the plain `jatgadgets.pages.dev` name belongs to another Cloudflare account)
 
 A mobile-first e-commerce platform for laptops and accessories, built for Ghana.
 **Stack:** React + Vite + Tailwind · Firebase (Auth, Firestore) · Cloudflare Pages + Pages Functions + KV (hosting, Web Push) · Cloudinary (images) · Paystack (MoMo & cards).
@@ -49,7 +49,7 @@ Permissions are enforced by **Firestore security rules** (`firestore.rules`), no
 6. **Become the owner:** register on the site, then open **`/setup`** and click *Claim store ownership*. This works once only; the first claim wins.
 7. In **Admin → Settings**, set your phone/WhatsApp, delivery fees, MoMo number, and Paystack **public** key (`pk_live_…`). Then add products, or click *Load demo catalogue* on the dashboard to try things out.
 8. **Go live:** `npm run deploy` builds and deploys to Cloudflare Pages (`jatgadgets` project). Push notifications need the VAPID private key as a Pages secret, once: `npx wrangler pages secret put VAPID_PRIVATE_JWK --project-name jatgadgets` (the public key and the KV namespace are in `wrangler.toml`).
-9. **Firebase → Authentication → Settings → Authorized domains:** add `jatgadgets.pages.dev` so sign-in works on the new domain.
+9. **Firebase → Authentication → Settings → Authorized domains:** add `jatgadgets-8l4.pages.dev` so sign-in works on the new domain.
 
 ## Notes & recommended next steps
 - **Verifying Paystack payments:** online payments are marked paid from the browser callback, so staff should confirm the reference in the Paystack dashboard before dispatch (the order page prompts this). For automatic verification, add a Cloud Function webhook that calls Paystack's `/transaction/verify` with your **secret** key. This needs the Firebase Blaze plan.
