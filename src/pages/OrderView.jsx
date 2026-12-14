@@ -73,7 +73,7 @@ export default function OrderView() {
     try {
       const res = await payWithPaystack({
         key: settings.payments.paystackPublicKey,
-        email: order.customer.email || `${normalizePhone(order.customer.phone)}@customers.gadgetshub.gh`,
+        email: order.customer.email || `${normalizePhone(order.customer.phone)}@customers.jatgadgets.gh`,
         amount: order.total,
         reference: `${order.id}-${Date.now().toString(36)}`,
         phone: order.customer.phone,
@@ -93,7 +93,7 @@ export default function OrderView() {
   };
 
   const copy = (t) => navigator.clipboard?.writeText(t).then(() => toast('Copied'));
-  const waText = `Hello Gadgets Hub, I'm enquiring about my order *${order.orderNumber || order.id}*.`;
+  const waText = `Hello Jat Gadgets, I'm enquiring about my order *${order.orderNumber || order.id}*.`;
 
   return (
     <div className="container-x max-w-4xl py-6">

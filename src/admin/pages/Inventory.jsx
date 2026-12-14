@@ -86,7 +86,7 @@ export default function Inventory() {
                   <div className="font-semibold">{productName(a.productId)}</div>
                   <div className="text-ink-muted">{a.contact} · {timeAgo(a.createdAt)}</div>
                   <div className="mt-2 flex gap-2">
-                    {isValidGhPhone(a.contact) && <a href={whatsappLink(a.contact, `Hello! Good news: ${productName(a.productId)} is back in stock at Gadgets Hub 🎉 ${window.location.origin}/product/${a.productId}`)} target="_blank" rel="noreferrer" className="btn-wa btn-sm">Notify on WhatsApp</a>}
+                    {isValidGhPhone(a.contact) && <a href={whatsappLink(a.contact, `Hello! Good news: ${productName(a.productId)} is back in stock at Jat Gadgets 🎉 ${window.location.origin}/product/${a.productId}`)} target="_blank" rel="noreferrer" className="btn-wa btn-sm">Notify on WhatsApp</a>}
                     <button onClick={async () => { await deleteRestockAlert(a.id); setAlerts((x) => x.filter((y) => y.id !== a.id)); }} className="btn-ghost btn-sm"><Trash2 className="h-4 w-4" /></button>
                   </div>
                 </li>

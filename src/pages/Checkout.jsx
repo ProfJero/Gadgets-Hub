@@ -183,7 +183,7 @@ export default function Checkout() {
         try {
           const res = await payWithPaystack({
             key: pay.paystackPublicKey,
-            email: f.email.trim() || `${normalizePhone(f.phone)}@customers.gadgetshub.gh`,
+            email: f.email.trim() || `${normalizePhone(f.phone)}@customers.jatgadgets.gh`,
             amount: order.total,
             reference: `${id}-${Date.now().toString(36)}`,
             phone: normalizePhone(f.phone),

@@ -37,7 +37,7 @@ export default function Auth({ mode }) {
     setBusy(true);
     try {
       if (mode === 'login') await login(f.email, f.password);
-      else if (mode === 'register') { await register({ ...f, name: f.name.trim(), phone: normalizePhone(f.phone) }); toast('Welcome to Gadgets Hub! 🎉'); }
+      else if (mode === 'register') { await register({ ...f, name: f.name.trim(), phone: normalizePhone(f.phone) }); toast('Welcome to Jat Gadgets! 🎉'); }
       else { await resetPassword(f.email); setSent(true); }
     } catch (e2) { setErr(e2.message); } finally { setBusy(false); }
   };
@@ -90,7 +90,7 @@ export default function Auth({ mode }) {
               <button disabled={busy} className="btn-primary btn-lg w-full">{busy ? <Spinner /> : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : 'Send reset link'}</button>
             </form>
             <p className="mt-6 text-center text-sm text-ink-muted">
-              {mode === 'login' ? <>New to Gadgets Hub? <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="link">Create an account</Link></>
+              {mode === 'login' ? <>New to Jat Gadgets? <Link to={`/register${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="link">Create an account</Link></>
                 : <>Already have an account? <Link to={`/login${next ? `?next=${encodeURIComponent(next)}` : ''}`} className="link">Sign in</Link></>}
             </p>
           </>

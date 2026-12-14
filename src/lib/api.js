@@ -6,6 +6,7 @@ import {
 import { db, auth } from './firebase';
 import { slugify, orderNumber } from './format';
 import { DEFAULT_DELIVERY_ZONES } from './ghana';
+import { announce } from './push';
 
 export { serverTimestamp, Timestamp, onSnapshot, doc, collection, query, where, orderBy, limit };
 
@@ -14,19 +15,19 @@ const withId = (d) => ({ id: d.id, ...d.data() });
 /* ---------------------------------------------------------------- settings */
 
 export const DEFAULT_SETTINGS = {
-  storeName: 'Gadgets Hub',
+  storeName: 'Jat Gadgets',
   tagline: 'Where Tech Meets Trust',
   phone: '0240000000',
   whatsapp: '0240000000',
-  email: 'hello@gadgetshub.com.gh',
+  email: 'hello@jatgadgets.com.gh',
   address: 'Circle, Accra',
   gps: '',
   openingHours: 'Mon – Sat, 8:00am – 7:00pm',
-  announcement: '🚚 Free delivery in Accra on orders above GH₵5,000 · Pay with MoMo or on delivery',
+  announcement: '🚚 Free delivery in Accra on orders above GH₵5,000\n📱 Pay with MTN MoMo, Telecel Cash, AT Money or on delivery\n✅ Genuine laptops, tested before dispatch, with real warranty\n💬 Need help choosing? Chat with us on WhatsApp',
   freeDeliveryThreshold: 5000,
   deliveryZones: DEFAULT_DELIVERY_ZONES,
   pickupEnabled: true,
-  pickupAddress: 'Gadgets Hub Shop, Circle, Accra',
+  pickupAddress: 'Jat Gadgets Shop, Circle, Accra',
   payments: {
     paystack: true,
     momo_manual: true,
@@ -34,7 +35,7 @@ export const DEFAULT_SETTINGS = {
     codMaxAmount: 15000,
     paystackPublicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || '',
     momoNumber: '0240000000',
-    momoName: 'Gadgets Hub Enterprise',
+    momoName: 'Jat Gadgets Enterprise',
     momoNetwork: 'MTN',
   },
   cloudinary: { cloudName: '', uploadPreset: '' },
@@ -44,10 +45,23 @@ export const DEFAULT_SETTINGS = {
   returnPolicy: '7-day return for factory defects. Item must be in original condition with all accessories.',
 };
 
+// The store was renamed from “Gadgets Hub” to “Jat Gadgets”. Settings saved under the
+// old name are shown with the new one until an admin saves them again. (The MoMo
+// account name is left alone: it must match the registered merchant name.)
+const OLD_NAME = /Gadgets Hub/g;
+const rebrand = (v) => (typeof v === 'string' ? v.replace(OLD_NAME, 'Jat Gadgets') : v);
+
 export const subscribeSettings = (cb) =>
   onSnapshot(doc(db, 'settings', 'store'), (s) => {
     const data = s.exists() ? s.data() : {};
-    cb({ ...DEFAULT_SETTINGS, ...data, payments: { ...DEFAULT_SETTINGS.payments, ...(data.payments || {}) } });
+    cb({
+      ...DEFAULT_SETTINGS,
+      ...data,
+      storeName: rebrand(data.storeName) || DEFAULT_SETTINGS.storeName,
+      pickupAddress: rebrand(data.pickupAddress ?? DEFAULT_SETTINGS.pickupAddress),
+      announcement: rebrand(data.announcement ?? DEFAULT_SETTINGS.announcement),
+      payments: { ...DEFAULT_SETTINGS.payments, ...(data.payments || {}) },
+    });
   }, () => cb(DEFAULT_SETTINGS));
 
 export const saveSettings = (patch) => setDoc(doc(db, 'settings', 'store'), { ...patch, updatedAt: serverTimestamp() }, { merge: true });
@@ -79,7 +93,7 @@ export const getProduct = async (id) => {
 
 const buildKeywords = (p) =>
   Array.from(new Set(
-    [p.name, p.brand, p.category, p.condition, ...(p.tags || []), p.specs?.processor, p.specs?.ram, p.specs?.storage]
+    [p.name, p.brand, p.category, p.condition, ...(p.tags || []), p.specs?.processor, p.specs?.generation, p.specs?.ram, p.specs?.storage]
       .filter(Boolean).join(' ').toLowerCase().split(/[\s,/()-]+/).filter((w) => w.length > 1),
   ));
 
@@ -142,6 +156,7 @@ export const createOrder = async (order) => {
     batch.update(doc(db, 'coupons', order.couponCode), { usedCount: increment(1) });
   }
   await batch.commit();
+  announce('order', id); // push alert to staff devices
   return id;
 };
 
@@ -154,15 +169,19 @@ export const subscribeOrder = (id, cb, onErr) =>
   onSnapshot(doc(db, 'orders', id), (s) => cb(s.exists() ? withId(s) : null), onErr);
 
 /** Customer marks a Paystack payment as completed (rules only allow this exact transition). */
-export const attachPayment = (id, reference) =>
-  updateDoc(doc(db, 'orders', id), {
+export const attachPayment = async (id, reference) => {
+  await updateDoc(doc(db, 'orders', id), {
     'payment.status': 'paid',
     'payment.reference': reference,
     'payment.paidAt': serverTimestamp(),
   });
+  announce('payment', id);
+};
 
-export const attachMomoReference = (id, reference) =>
-  updateDoc(doc(db, 'orders', id), { 'payment.customerReference': reference });
+export const attachMomoReference = async (id, reference) => {
+  await updateDoc(doc(db, 'orders', id), { 'payment.customerReference': reference, 'payment.referenceAt': serverTimestamp() });
+  announce('payment', id);
+};
 
 export const fetchMyOrders = async (uid) =>
   (await getDocs(query(collection(db, 'orders'), where('userId', '==', uid)))).docs

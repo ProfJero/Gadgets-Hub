@@ -4,7 +4,9 @@
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; }
-  body { @apply bg-slate-50 text-ink antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  body { @apply bg-[#F5F7FB] text-ink antialiased; font-feature-settings: 'cv11', 'ss01'; }
+  :focus-visible { outline: 2px solid theme('colors.navy.500'); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
   ::selection { @apply bg-brand-200; }
   input, select, textarea { font-size: 16px; } /* prevents iOS zoom on focus */
 }
@@ -38,6 +40,18 @@
 }
 
 @keyframes shimmer { 100% { transform: translateX(100%); } }
+
+/* Scrolling announcement bar. Pauses on hover/focus or via the pause button; with
+   reduced motion it becomes a static strip the shopper can swipe through. */
+.marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.marquee-track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 30s) linear infinite; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track, .marquee[data-paused='true'] .marquee-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee { overflow-x: auto; scrollbar-width: none; }
+  .marquee-track { animation: none; }
+  .marquee-track > [aria-hidden='true'] { display: none; }
+}
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 @media print {
   .no-print { display: none !important; }

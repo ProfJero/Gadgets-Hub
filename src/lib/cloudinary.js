@@ -17,7 +17,7 @@ export const cloudinaryReady = () => Boolean(runtime.cloudName && runtime.upload
 /**
  * Upload a file with progress. Returns { url, publicId, width, height }.
  */
-export const uploadImage = (file, { folder = 'gadgets-hub', onProgress } = {}) =>
+export const uploadImage = (file, { folder = 'jat-gadgets', onProgress } = {}) =>
   new Promise((resolve, reject) => {
     if (!cloudinaryReady()) {
       reject(new Error('Cloudinary is not configured. Add your cloud name and unsigned upload preset in Admin → Settings → Integrations.'));

@@ -7,6 +7,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { ROLES } from '../lib/constants';
 import { PageLoader, Toaster, cx } from '../components/ui';
+import { NotificationsProvider, useAdminNotifications, BellButton, CountPill, PushNudge } from './notifications';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const Orders = lazy(() => import('./pages/Orders'));
@@ -25,12 +26,12 @@ const Activity = lazy(() => import('./pages/Activity'));
 
 export const NAV = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, perm: null },
-  { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, perm: 'orders' },
+  { to: '/admin/orders', label: 'Orders', icon: ShoppingBag, perm: 'orders', badge: 'orders' },
   { to: '/admin/products', label: 'Products', icon: Package, perm: 'products' },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree, perm: 'products' },
-  { to: '/admin/inventory', label: 'Inventory', icon: Boxes, perm: 'products' },
+  { to: '/admin/inventory', label: 'Inventory', icon: Boxes, perm: 'products', badge: 'inventory' },
   { to: '/admin/customers', label: 'Customers', icon: Users, perm: 'customers' },
-  { to: '/admin/reviews', label: 'Reviews', icon: Star, perm: 'marketing' },
+  { to: '/admin/reviews', label: 'Reviews', icon: Star, perm: 'marketing', badge: 'reviews' },
   { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent, perm: 'marketing' },
   { to: '/admin/content', label: 'Homepage', icon: Image, perm: 'marketing' },
   { to: '/admin/staff', label: 'Staff & roles', icon: UserCog, perm: 'staff' },
@@ -54,20 +55,25 @@ function Guard({ perm, children }) {
 
 function Sidebar({ onNavigate }) {
   const { can, profile, role, logout } = useAuth();
+  const { counts } = useAdminNotifications();
   return (
     <div className="flex h-full flex-col">
+      <div className="flex items-center justify-between pr-3">
       <Link to="/admin" className="flex items-center gap-2 px-5 py-5" onClick={onNavigate}>
-        <img src="/icon.png" alt="" className="h-9 w-9 rounded-lg bg-white" />
+        <img src="/logo.png" alt="" className="h-11 w-auto rounded-lg bg-white p-0.5" />
         <span className="leading-tight">
-          <span className="block font-display text-lg font-bold tracking-wide text-white">GADGETS <span className="text-brand-400">HUB</span></span>
+          <span className="block font-display text-lg font-bold tracking-wide text-white">JAT <span className="text-brand-400">GADGETS</span></span>
           <span className="text-[11px] font-semibold uppercase tracking-widest text-slate-400">Admin</span>
         </span>
       </Link>
+      <BellButton dark className="hidden lg:block" />
+      </div>
       <nav className="flex-1 space-y-0.5 overflow-y-auto px-3">
-        {NAV.filter((n) => !n.perm || can(n.perm) || (n.to === '/admin' && true)).map(({ to, label, icon: Icon, end }) => (
+        {NAV.filter((n) => !n.perm || can(n.perm)).map(({ to, label, icon: Icon, end, badge }) => (
           <NavLink key={to} to={to} end={end} onClick={onNavigate}
             className={({ isActive }) => cx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition', isActive ? 'bg-white/10 text-white' : 'text-slate-400 hover:bg-white/5 hover:text-white')}>
-            <Icon className="h-[18px] w-[18px]" />{label}
+            <Icon className="h-[18px] w-[18px]" /><span className="flex-1">{label}</span>
+            {badge && <CountPill n={counts[badge]} />}
           </NavLink>
         ))}
       </nav>
@@ -90,7 +96,6 @@ export default function AdminApp() {
   const { user, loading, isStaff, profile } = useAuth();
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-  useEffect(() => { document.title = 'Admin · Gadgets Hub'; }, []);
 
   if (user === undefined || (user && loading)) return <PageLoader />;
   if (!user) return <Navigate to="/login?next=/admin" replace />;
@@ -107,7 +112,17 @@ export default function AdminApp() {
     );
   }
 
+  return (
+    <NotificationsProvider>
+      <AdminShell open={open} setOpen={setOpen} pathname={pathname} />
+    </NotificationsProvider>
+  );
+}
+
+function AdminShell({ open, setOpen, pathname }) {
+  const { counts } = useAdminNotifications();
   const current = NAV.slice().reverse().find((n) => pathname.startsWith(n.to));
+  const navTotal = Object.values(counts).reduce((a, b) => a + (b || 0), 0);
 
   return (
     <div className="min-h-screen bg-slate-100">
@@ -121,10 +136,15 @@ export default function AdminApp() {
       )}
       <div className="lg:pl-64">
         <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:hidden">
-          <button onClick={() => setOpen(true)} className="-ml-2 p-2" aria-label="Menu"><Menu className="h-6 w-6" /></button>
-          <span className="font-bold">{current?.label || 'Admin'}</span>
+          <button onClick={() => setOpen(true)} className="relative -ml-2 p-2" aria-label="Menu">
+            <Menu className="h-6 w-6" />
+            {navTotal > 0 && <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-rose-500 ring-2 ring-white" />}
+          </button>
+          <span className="flex-1 font-bold">{current?.label || 'Admin'}</span>
+          <BellButton className="-mr-2" />
         </header>
         <main className="mx-auto max-w-7xl p-4 sm:p-6 lg:p-8">
+          <PushNudge />
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route index element={<Dashboard />} />

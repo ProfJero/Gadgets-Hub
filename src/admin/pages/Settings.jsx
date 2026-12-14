@@ -5,6 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import { REGIONS } from '../../lib/ghana';
 import { configureCloudinary } from '../../lib/cloudinary';
 import { PageHeader } from '../components/kit';
+import { AnnouncementBar } from '../../components/Header';
 import { Field, Toggle, Tabs, Spinner } from '../../components/ui';
 import { toast } from '../../store';
 
@@ -64,7 +65,16 @@ export default function Settings() {
               <Field label="Opening hours"><input className="input" value={s.openingHours} onChange={(e) => set('openingHours', e.target.value)} /></Field>
               <Field label="Shop address"><input className="input" value={s.address} onChange={(e) => set('address', e.target.value)} /></Field>
               <Field label="GhanaPost GPS"><input className="input uppercase" value={s.gps} onChange={(e) => set('gps', e.target.value.toUpperCase())} /></Field>
-              <Field label="Announcement bar" className="sm:col-span-2" hint="Top strip on every page. Leave blank to hide."><input className="input" value={s.announcement} onChange={(e) => set('announcement', e.target.value)} /></Field>
+              <Field label="Announcement bar (scrolls across the top of every page)" className="sm:col-span-2"
+                hint="Write one message per line. However long, shoppers can read it all as it scrolls. Leave blank to hide.">
+                <textarea className="input min-h-[96px]" value={s.announcement} onChange={(e) => set('announcement', e.target.value)} placeholder={'🚚 Free delivery in Accra on orders above GH₵5,000\n📱 Pay with MoMo or on delivery'} />
+              </Field>
+              {s.announcement?.trim() && (
+                <div className="overflow-hidden rounded-xl ring-1 ring-slate-200 sm:col-span-2">
+                  <p className="bg-slate-50 px-3 py-1.5 text-xs font-semibold text-ink-muted">Live preview</p>
+                  <AnnouncementBar text={s.announcement} phone={s.phone} />
+                </div>
+              )}
               <Field label="Low-stock alert level"><input className="input" type="number" min="0" value={s.lowStockThreshold} onChange={(e) => set('lowStockThreshold', e.target.value)} /></Field>
               <div />
               {['facebook', 'instagram', 'tiktok', 'x'].map((k) => (
@@ -148,7 +158,7 @@ export default function Settings() {
                   <li>Copy your <b>Cloud name</b> (from the dashboard) and the <b>preset name</b> below.</li>
                 </ol>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <Field label="Cloud name"><input className="input font-mono" value={s.cloudinary?.cloudName || ''} onChange={(e) => setNested('cloudinary', 'cloudName', e.target.value)} placeholder="gadgetshub" /></Field>
+                  <Field label="Cloud name"><input className="input font-mono" value={s.cloudinary?.cloudName || ''} onChange={(e) => setNested('cloudinary', 'cloudName', e.target.value)} placeholder="jatgadgets" /></Field>
                   <Field label="Unsigned upload preset"><input className="input font-mono" value={s.cloudinary?.uploadPreset || ''} onChange={(e) => setNested('cloudinary', 'uploadPreset', e.target.value)} placeholder="gadgets_hub_unsigned" /></Field>
                 </div>
                 {s.cloudinary?.cloudName && s.cloudinary?.uploadPreset && <p className="mt-3 flex items-center gap-1.5 text-sm font-semibold text-emerald-700"><CheckCircle2 className="h-4 w-4" /> Ready. Save, then try uploading a product photo.</p>}

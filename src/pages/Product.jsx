@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Heart, Share2, ShieldCheck, Truck, RotateCcw, BadgeCheck, MapPin, Check, GitCompareArrows, Bell, Store, ChevronRight, Star } from 'lucide-react';
+import { Heart, Share2, ShieldCheck, Truck, RotateCcw, BadgeCheck, MapPin, Check, GitCompareArrows, Bell, Store, ChevronRight, Star, Cpu, Layers, MemoryStick, HardDrive, Monitor, Gauge, Eye } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { useAuth, useWishlistIds } from '../context/AuthContext';
 import { useCart, useCompare, useRecent, useUI, toast } from '../store';
@@ -8,6 +8,7 @@ import { getProduct, fetchProductReviews, addReview, requestRestockAlert } from 
 import { conditionOf, SPEC_FIELDS } from '../lib/constants';
 import { money, dateShort, discountPct } from '../lib/format';
 import { whatsappLink, REGIONS } from '../lib/ghana';
+import { generationOf } from '../lib/search';
 import { WhatsAppIcon } from '../components/WhatsAppFab';
 import { ProductRail } from '../components/ProductCard';
 import { Img, Price, Stars, StarInput, QtyStepper, ConditionBadge, PageLoader, Empty, Modal, Field, cx } from '../components/ui';
@@ -153,7 +154,6 @@ export default function Product() {
   const [fetched, setFetched] = useState(undefined);
   const [qty, setQty] = useState(1);
   const [region, setRegion] = useState(() => localStorage.getItem('gh-region') || 'Greater Accra');
-  const [tab, setTab] = useState('specs');
   const [alertOpen, setAlertOpen] = useState(false);
   const [alertContact, setAlertContact] = useState('');
 
@@ -168,10 +168,10 @@ export default function Product() {
   useEffect(() => {
     if (p) {
       pushRecent(p.id);
-      document.title = `${p.name} · ${money(p.price)} · Gadgets Hub`;
+      document.title = `${p.name} · ${money(p.price)} · Jat Gadgets`;
       setQty(1);
     }
-    return () => { document.title = 'Gadgets Hub · Where Tech Meets Trust'; };
+    return () => { document.title = 'Jat Gadgets · Where Tech Meets Trust'; };
   }, [p?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const related = useMemo(() => {
@@ -194,10 +194,20 @@ export default function Product() {
   const wished = wishIds.includes(p.id);
   const zone = settings.deliveryZones?.find((z) => z.region === region);
   const off = discountPct(p.price, p.compareAtPrice);
-  const specs = SPEC_FIELDS.filter((f) => p.specs?.[f.key]);
+  const gen = p.category === 'laptops' ? generationOf(p) : '';
+  const specValue = (k) => (k === 'generation' ? gen : p.specs?.[k]);
+  const specs = SPEC_FIELDS.filter((f) => specValue(f.key));
+  const glance = [
+    { k: 'processor', label: 'Processor', icon: Cpu },
+    { k: 'generation', label: 'Generation', icon: Layers },
+    { k: 'ram', label: 'Memory (RAM)', icon: MemoryStick },
+    { k: 'storage', label: 'Storage', icon: HardDrive },
+    { k: 'display', label: 'Display', icon: Monitor },
+    { k: 'graphics', label: 'Graphics', icon: Gauge },
+  ].filter((x) => specValue(x.k));
   const extraSpecs = Object.entries(p.specs || {}).filter(([k, v]) => v && !SPEC_FIELDS.some((f) => f.key === k));
   const url = typeof window !== 'undefined' ? window.location.href : '';
-  const waText = `Hello Gadgets Hub 👋\nI'm interested in: *${p.name}*\nPrice: ${money(p.price)}\nQty: ${qty}\n${url}`;
+  const waText = `Hello Jat Gadgets 👋\nI'm interested in: *${p.name}*\nPrice: ${money(p.price)}\nQty: ${qty}\n${url}`;
 
   const onAdd = () => { add(p, qty); toast('Added to cart', 'success', { label: 'View cart', onClick: openCart }); };
   const onBuy = () => { add(p, qty); navigate('/checkout'); };
@@ -256,6 +266,20 @@ export default function Product() {
                 </ul>
               )}
 
+              {glance.length >= 3 && (
+                <div className="mt-4">
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-muted">Key specs at a glance</p>
+                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {glance.map(({ k, label, icon: Icon }) => (
+                      <div key={k} className={cx('rounded-xl p-2.5 ring-1', k === 'generation' ? 'bg-navy-50 ring-navy-100' : 'bg-slate-50 ring-slate-100')}>
+                        <dt className="flex items-center gap-1.5 text-[11px] font-semibold text-ink-muted"><Icon className="h-3.5 w-3.5 text-navy-600" />{label}</dt>
+                        <dd className="mt-0.5 line-clamp-2 text-[13px] font-bold leading-snug text-ink">{specValue(k)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              )}
+
               {!out ? (
                 <div className="mt-5 hidden space-y-3 lg:block">
                   <div className="flex items-center gap-3">
@@ -310,6 +334,12 @@ export default function Product() {
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <div><div className="font-semibold">{p.warranty || (p.condition === 'new' ? '1 year warranty' : '3 months shop warranty')}</div><p className="text-ink-muted">Genuine product, tested before dispatch.</p></div>
               </div>
+              {settings.payments?.cod && (!settings.payments.codMaxAmount || p.price <= settings.payments.codMaxAmount) && (
+                <div className="flex items-start gap-3 p-4 text-sm">
+                  <Eye className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                  <div><div className="font-semibold">Inspect before you pay</div><p className="text-ink-muted">Choose pay on delivery, check the item, then pay cash or MoMo.</p></div>
+                </div>
+              )}
               <div className="flex items-start gap-3 p-4 text-sm">
                 <RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
                 <div><div className="font-semibold">Easy returns</div><p className="text-ink-muted">{settings.returnPolicy}</p></div>
@@ -329,31 +359,33 @@ export default function Product() {
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
           <div className="space-y-6">
-            <section className="card overflow-hidden">
-              <div className="flex border-b border-slate-100">
-                {[['specs', 'Specifications'], ['desc', 'Description']].map(([k, l]) => (
-                  <button key={k} onClick={() => setTab(k)} className={cx('flex-1 px-4 py-3.5 text-sm font-bold', tab === k ? 'border-b-2 border-brand-500 text-ink' : 'text-ink-muted')}>{l}</button>
-                ))}
-              </div>
-              {tab === 'specs' ? (
-                specs.length || extraSpecs.length ? (
-                  <dl className="divide-y divide-slate-100">
-                    {specs.map((f) => (
-                      <div key={f.key} className="grid grid-cols-[120px_1fr] gap-3 px-5 py-3 text-sm sm:grid-cols-[160px_1fr]">
-                        <dt className="text-ink-muted">{f.label}</dt><dd className="font-medium">{p.specs[f.key]}</dd>
-                      </div>
-                    ))}
-                    {extraSpecs.map(([k, v]) => (
-                      <div key={k} className="grid grid-cols-[120px_1fr] gap-3 px-5 py-3 text-sm sm:grid-cols-[160px_1fr]">
-                        <dt className="capitalize text-ink-muted">{k}</dt><dd className="font-medium">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : <p className="p-5 text-sm text-ink-muted">Specifications coming soon. Ask us on WhatsApp.</p>
-              ) : (
-                <div className="whitespace-pre-line p-5 text-sm leading-relaxed text-ink-soft">{p.description || 'No description yet.'}</div>
-              )}
+            <section id="specs" className="card overflow-hidden">
+              <h2 className="border-b border-slate-100 px-5 py-4 text-xl font-bold">Specifications</h2>
+              {specs.length || extraSpecs.length ? (
+                <dl className="divide-y divide-slate-100">
+                  {specs.map((f) => (
+                    <div key={f.key} className="grid grid-cols-[120px_1fr] gap-3 px-5 py-3 text-sm sm:grid-cols-[160px_1fr]">
+                      <dt className="text-ink-muted">{f.label}</dt>
+                      <dd className="font-medium">
+                        {specValue(f.key)}
+                        {f.key === 'generation' && !p.specs?.generation && <span className="ml-1.5 text-xs font-normal text-ink-muted">(from processor model)</span>}
+                      </dd>
+                    </div>
+                  ))}
+                  {extraSpecs.map(([k, v]) => (
+                    <div key={k} className="grid grid-cols-[120px_1fr] gap-3 px-5 py-3 text-sm sm:grid-cols-[160px_1fr]">
+                      <dt className="capitalize text-ink-muted">{k}</dt><dd className="font-medium">{v}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : <p className="p-5 text-sm text-ink-muted">Specifications coming soon. Ask us on WhatsApp.</p>}
             </section>
+            {p.description && (
+              <section id="description" className="card p-5">
+                <h2 className="text-xl font-bold">About this item</h2>
+                <div className="mt-3 whitespace-pre-line text-sm leading-relaxed text-ink-soft">{p.description}</div>
+              </section>
+            )}
           </div>
           <Reviews product={p} />
         </div>

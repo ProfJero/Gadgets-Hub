@@ -10,7 +10,7 @@ export default function Contact() {
       <h1 className="font-display text-4xl font-bold">Contact us</h1>
       <p className="mt-1 text-ink-muted">Real people, quick replies. We're here to help.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <a href={whatsappLink(settings.whatsapp, 'Hello Gadgets Hub 👋')} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-2xl bg-[#25D366] p-5 text-white sm:col-span-2">
+        <a href={whatsappLink(settings.whatsapp, 'Hello Jat Gadgets 👋')} target="_blank" rel="noreferrer" className="flex items-center gap-4 rounded-2xl bg-[#25D366] p-5 text-white sm:col-span-2">
           <WhatsAppIcon className="h-10 w-10" />
           <div><div className="text-lg font-bold">Chat on WhatsApp</div><div className="text-sm text-white/90">Fastest way to reach us · {formatPhone(settings.whatsapp)}</div></div>
         </a>

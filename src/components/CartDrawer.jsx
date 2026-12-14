@@ -16,6 +16,8 @@ export default function CartDrawer() {
   const left = Math.max(0, threshold - subtotal);
   const pct = threshold ? Math.min(100, (subtotal / threshold) * 100) : 0;
   const count = items.reduce((n, i) => n + i.qty, 0);
+  const fees = (settings.deliveryZones || []).map((z) => Number(z.fee)).filter((f) => f >= 0);
+  const minFee = fees.length ? Math.min(...fees) : null;
 
   return (
     <Drawer
@@ -28,7 +30,9 @@ export default function CartDrawer() {
             <span className="text-sm text-ink-soft">Subtotal</span>
             <span className="text-xl font-extrabold">{money(subtotal)}</span>
           </div>
-          <p className="text-xs text-ink-muted">Delivery fee is calculated at checkout based on your region.</p>
+          <p className="text-xs text-ink-muted">
+            {minFee != null ? <>Delivery from <b className="text-ink">{money(minFee)}</b>{settings.pickupEnabled && ' or free store pickup'}. Exact fee shown at checkout for your region.</> : 'Delivery fee is calculated at checkout based on your region.'}
+          </p>
           <button onClick={() => { close(); navigate('/checkout'); }} className="btn-primary btn-lg w-full">Checkout · {money(subtotal)}</button>
           <Link to="/cart" onClick={close} className="btn-outline w-full">View full cart</Link>
         </div>

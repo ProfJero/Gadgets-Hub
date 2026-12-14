@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingCart, Check, GitCompareArrows } from 'lucide-react';
 import { Img, Price, Stars, ConditionBadge, cx } from './ui';
-import { discountPct } from '../lib/format';
+import { discountPct, money } from '../lib/format';
+import { generationOf, parseGb } from '../lib/search';
 import { useCart, useCompare, useUI, toast } from '../store';
 import { useAuth, useWishlistIds } from '../context/AuthContext';
 
@@ -15,7 +16,15 @@ export default function ProductCard({ p, compact }) {
   const toggleCompare = useCompare((s) => s.toggle);
   const off = discountPct(p.price, p.compareAtPrice);
   const out = !(p.stock > 0);
-  const specLine = [p.specs?.processor, p.specs?.ram, p.specs?.storage].filter(Boolean).join(' · ');
+  const isLaptop = p.category === 'laptops';
+  const gen = isLaptop ? generationOf(p) : '';
+  const ram = parseGb(p.specs?.ram);
+  const ssd = parseGb(p.specs?.storage);
+  const chips = isLaptop
+    ? [gen, ram ? `${ram}GB RAM` : '', ssd ? `${ssd >= 1024 ? `${ssd / 1024}TB` : `${ssd}GB`} SSD` : ''].filter(Boolean)
+    : [];
+  const specLine = !isLaptop ? [p.specs?.storage, p.specs?.ports].filter(Boolean).join(' · ') : p.specs?.processor || '';
+  const saving = p.compareAtPrice > p.price ? p.compareAtPrice - p.price : 0;
 
   const onAdd = (e) => {
     e.preventDefault();
@@ -24,11 +33,11 @@ export default function ProductCard({ p, compact }) {
   };
 
   return (
-    <Link to={`/product/${p.slug || p.id}`} className="group card relative flex flex-col overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lift">
+    <Link to={`/product/${p.slug || p.id}`} className="group card relative flex flex-col overflow-hidden transition duration-200 hover:-translate-y-1 hover:shadow-lift hover:ring-navy-200">
       <div className="relative aspect-square overflow-hidden bg-white">
         <Img src={p.images?.[0]?.url} alt={p.name} w={400} h={400} fit="contain" className="h-full w-full p-3 transition duration-500 group-hover:scale-105" />
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
-          {off > 0 && <span className="rounded-md bg-brand-500 px-1.5 py-0.5 text-xs font-bold text-white">-{off}%</span>}
+          {off > 0 && <span className="rounded-lg bg-brand-500 px-1.5 py-0.5 text-xs font-extrabold text-white shadow-sm">-{off}%</span>}
           {p.condition && p.condition !== 'new' && <ConditionBadge condition={p.condition} />}
         </div>
         <div className="absolute right-2 top-2 flex flex-col gap-1.5">
@@ -57,6 +66,11 @@ export default function ProductCard({ p, compact }) {
         {p.brand && <div className="text-[11px] font-bold uppercase tracking-wider text-navy-600">{p.brand}</div>}
         <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-ink">{p.name}</h3>
         {specLine && !compact && <p className="mt-1 line-clamp-1 text-xs text-ink-muted">{specLine}</p>}
+        {chips.length > 0 && (
+          <div className="mt-1.5 flex flex-wrap gap-1">
+            {chips.slice(0, compact ? 2 : 3).map((c) => <span key={c} className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-semibold text-ink-soft">{c}</span>)}
+          </div>
+        )}
         {p.reviewCount > 0 && (
           <div className="mt-1.5 flex items-center gap-1">
             <Stars value={p.rating} size="h-3 w-3" />
@@ -76,7 +90,13 @@ export default function ProductCard({ p, compact }) {
             </button>
           )}
         </div>
-        {p.stock > 0 && p.stock <= 3 && <p className="mt-1.5 text-xs font-semibold text-rose-600">Only {p.stock} left</p>}
+        {saving > 0 && <p className="mt-1 text-[11px] font-bold text-emerald-700">You save {money(saving)}</p>}
+        {p.stock > 0 && p.stock <= 3 && (
+          <div className="mt-1.5">
+            <div className="h-1 overflow-hidden rounded-full bg-rose-100"><div className="h-full rounded-full bg-rose-500" style={{ width: `${(p.stock / 5) * 100}%` }} /></div>
+            <p className="mt-1 text-[11px] font-semibold text-rose-600">Only {p.stock} left</p>
+          </div>
+        )}
       </div>
     </Link>
   );

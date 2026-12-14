@@ -6,7 +6,7 @@ const norm = (s) => (s || '').toString().toLowerCase().normalize('NFKD').replace
 
 const haystack = (p) =>
   norm([p.name, p.brand, p.category, p.condition, p.sku, ...(p.tags || []), ...(p.keywords || []),
-    ...Object.values(p.specs || {})].join(' '));
+    ...Object.values(p.specs || {}), deriveGeneration(p.specs?.processor)].join(' '));
 
 // Tiny edit-distance check for typo tolerance (e.g. "lenevo" → "lenovo").
 const near = (a, b) => {
@@ -114,3 +114,38 @@ export const fitsUse = (p, use) => {
     default: return true;
   }
 };
+
+const ordinal = (n) => {
+  const v = n % 100;
+  return `${n}${v >= 11 && v <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')}`;
+};
+
+/**
+ * Work out a laptop's processor generation from the processor name, e.g.
+ * "Intel Core i5-1135G7" → "11th Gen Intel", "Apple M2 Pro" → "Apple M2",
+ * "AMD Ryzen 5 7520U" → "Ryzen 7000 series". Returns '' when unknown.
+ */
+export const deriveGeneration = (processor = '') => {
+  const t = String(processor);
+  let m = t.match(/\b(\d{1,2})(?:st|nd|rd|th)\s*gen/i);
+  if (m) return `${ordinal(Number(m[1]))} Gen ${/ryzen|amd/i.test(t) ? 'AMD' : 'Intel'}`;
+  m = t.match(/\bultra\s*[3579]\s*(\d)\d{2}/i);
+  if (m) return `Intel Core Ultra Series ${m[1]}`;
+  m = t.match(/\bi[3579][\s-]*(\d{4,5})[a-z]*/i);
+  if (m) {
+    const num = m[1];
+    // 10210U / 13700H → 10th / 13th; 1135G7 / 1215U → 11th / 12th; 8650U → 8th
+    const gen = num.length === 5 || num[0] === '1' ? Number(num.slice(0, 2)) : Number(num[0]);
+    if (gen >= 2 && gen <= 15) return `${ordinal(gen)} Gen Intel`;
+  }
+  m = t.match(/\b(?:apple\s*)?M([1-5])\b/i);
+  if (m && !/ryzen|intel|amd|snapdragon/i.test(t)) return `Apple M${m[1]}`;
+  m = t.match(/ryzen\s*(?:ai\s*)?\d\s*(?:pro\s*)?(\d)\d{3}/i);
+  if (m) return `Ryzen ${m[1]}000 series`;
+  m = t.match(/snapdragon\s*x/i);
+  if (m) return 'Snapdragon X';
+  return '';
+};
+
+/** The generation shown to shoppers: what the admin typed, else auto-detected. */
+export const generationOf = (p) => (p?.specs?.generation || '').trim() || deriveGeneration(p?.specs?.processor);

@@ -65,7 +65,7 @@ export default function Categories() {
             </Field>
             <Field label="Short description"><textarea className="input" value={edit.description || ''} onChange={(e) => setEdit({ ...edit, description: e.target.value })} /></Field>
             <Field label="Position"><input className="input" type="number" value={edit.order} onChange={(e) => setEdit({ ...edit, order: e.target.value })} /></Field>
-            <div><span className="label">Image (optional)</span><ImageUploader single folder="gadgets-hub/categories" images={edit.image ? [{ url: edit.image }] : []} onChange={(v) => setEdit({ ...edit, image: v[0]?.url || '' })} /></div>
+            <div><span className="label">Image (optional)</span><ImageUploader single folder="jat-gadgets/categories" images={edit.image ? [{ url: edit.image }] : []} onChange={(v) => setEdit({ ...edit, image: v[0]?.url || '' })} /></div>
             <Toggle checked={!!edit.hidden} onChange={(v) => setEdit({ ...edit, hidden: v })} label="Hide from menus" />
           </form>
         )}
