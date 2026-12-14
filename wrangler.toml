@@ -7,7 +7,7 @@ compatibility_date = "2026-11-01"
 # Public VAPID key for Web Push (safe to publish). The private key is a Pages
 # secret: VAPID_PRIVATE_JWK (set with: npx wrangler pages secret put VAPID_PRIVATE_JWK).
 VAPID_PUBLIC_KEY = "BN3Rk3bB9uvin_2PcKg0ajyWa2CZpeKlwYarAi_hpY6CjeW_PNRC_T85HOqeNp_KSe7Gqw_ZamUWLdKch0lvjfU"
-VAPID_SUBJECT = "https://jatgadgets-8l4.pages.dev"
+VAPID_SUBJECT = "https://jatgadgets.pages.dev"
 
 [[kv_namespaces]]
 binding = "PUSH_KV"
