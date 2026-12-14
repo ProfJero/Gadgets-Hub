@@ -4,6 +4,7 @@ import { useStore } from '../context/StoreContext';
 import { useCart, useCompare, toast } from '../store';
 import { SPEC_FIELDS, conditionOf } from '../lib/constants';
 import { money } from '../lib/format';
+import { generationOf } from '../lib/search';
 import { Img, Stars, Empty } from '../components/ui';
 
 export default function Compare() {
@@ -19,7 +20,7 @@ export default function Compare() {
     { label: 'Price', render: (p) => <b>{money(p.price)}</b> },
     { label: 'Condition', render: (p) => conditionOf(p.condition).label },
     { label: 'Rating', render: (p) => (p.reviewCount ? <Stars value={p.rating} /> : '—') },
-    ...SPEC_FIELDS.map((f) => ({ label: f.label, render: (p) => p.specs?.[f.key] || '—' })),
+    ...SPEC_FIELDS.map((f) => ({ label: f.label, render: (p) => (f.key === 'generation' ? generationOf(p) : p.specs?.[f.key]) || '—' })),
     { label: 'Warranty', render: (p) => p.warranty || '—' },
     { label: 'Availability', render: (p) => (p.stock > 0 ? <span className="text-emerald-700">In stock</span> : <span className="text-rose-600">Out of stock</span>) },
   ];

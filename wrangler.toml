@@ -1,0 +1,14 @@
+# Cloudflare Pages: https://jatgadgets.pages.dev
+name = "jatgadgets"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[vars]
+# Public VAPID key for Web Push (safe to publish). The private key is a Pages
+# secret: VAPID_PRIVATE_JWK (set with: npx wrangler pages secret put VAPID_PRIVATE_JWK).
+VAPID_PUBLIC_KEY = "BN3Rk3bB9uvin_2PcKg0ajyWa2CZpeKlwYarAi_hpY6CjeW_PNRC_T85HOqeNp_KSe7Gqw_ZamUWLdKch0lvjfU"
+VAPID_SUBJECT = "https://jatgadgets.pages.dev"
+
+[[kv_namespaces]]
+binding = "PUSH_KV"
+id = "65131a7c20204e4582a4b3425aed392d"

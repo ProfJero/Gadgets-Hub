@@ -59,7 +59,7 @@ export default function Content() {
         <div className="mt-4 space-y-4">
           {banners.map((b, i) => (
             <div key={i} className="grid gap-4 rounded-2xl bg-slate-50 p-4 lg:grid-cols-[360px_1fr]">
-              <ImageUploader single folder="gadgets-hub/banners" images={b.image ? [{ url: b.image }] : []} onChange={(v) => setB(i, 'image', v[0]?.url || '')} />
+              <ImageUploader single folder="jat-gadgets/banners" images={b.image ? [{ url: b.image }] : []} onChange={(v) => setB(i, 'image', v[0]?.url || '')} />
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field label="Headline"><input className="input" value={b.title} onChange={(e) => setB(i, 'title', e.target.value)} placeholder="Back to school deals" /></Field>
                 <Field label="Sub-text"><input className="input" value={b.subtitle} onChange={(e) => setB(i, 'subtitle', e.target.value)} placeholder="Laptops from GH₵2,999" /></Field>

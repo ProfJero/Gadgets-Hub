@@ -14,7 +14,7 @@ export default function WhatsAppFab() {
   if (!settings.whatsapp || pathname.startsWith('/checkout') || pathname.startsWith('/product/')) return null;
   return (
     <a
-      href={whatsappLink(settings.whatsapp, 'Hello Gadgets Hub 👋, I need help choosing a laptop.')}
+      href={whatsappLink(settings.whatsapp, 'Hello Jat Gadgets 👋, I need help choosing a laptop.')}
       target="_blank"
       rel="noreferrer"
       className="no-print fixed bottom-20 right-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lift transition hover:scale-105 lg:bottom-6 lg:right-6"

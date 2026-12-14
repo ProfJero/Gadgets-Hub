@@ -2,12 +2,20 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X, ChevronDown, SearchX } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
-import { searchProducts, sortProducts, SORTS, PRICE_BANDS, parseGb, cpuFamily, fitsUse } from '../lib/search';
+import { searchProducts, sortProducts, SORTS, PRICE_BANDS, parseGb, cpuFamily, fitsUse, generationOf } from '../lib/search';
 import { CONDITIONS, USE_CASES } from '../lib/constants';
 import { ProductGrid } from '../components/ProductCard';
 import { Modal, ProductCardSkeleton, Empty, cx } from '../components/ui';
 
 const PAGE = 24;
+// Newest generations first within a family: 14th Gen > 8th Gen, Apple M4 > M1, Ryzen 8000 > 5000.
+const genRank = (g) => {
+  const n = Number((g.match(/\d+/) || [0])[0]) || 0;
+  if (/apple/i.test(g)) return 300 + n;
+  if (/ultra/i.test(g)) return 200 + n;
+  if (/ryzen/i.test(g)) return 100 + n / 1000;
+  return n;
+};
 const list = (v) => (v ? v.split(',').filter(Boolean) : []);
 const RAM_OPTS = [4, 8, 16, 32];
 const STORAGE_OPTS = [128, 256, 512, 1024];
@@ -50,6 +58,7 @@ export default function Shop({ deals }) {
     ram: list(sp.get('ram')).map(Number),
     storage: list(sp.get('storage')).map(Number),
     cpu: list(sp.get('cpu')),
+    gen: list(sp.get('gen')),
     use: sp.get('use') || '',
     instock: sp.get('instock') === '1',
     cat: slug || sp.get('cat') || '',
@@ -89,6 +98,7 @@ export default function Shop({ deals }) {
     if (f.ram.length) r = r.filter((p) => f.ram.includes(parseGb(p.specs?.ram)));
     if (f.storage.length) r = r.filter((p) => f.storage.some((s) => Math.abs(parseGb(p.specs?.storage) - s) < s * 0.1));
     if (f.cpu.length) r = r.filter((p) => f.cpu.includes(cpuFamily(p.specs?.processor)));
+    if (f.gen.length) r = r.filter((p) => f.gen.includes(generationOf(p)));
     if (f.use) r = r.filter((p) => p.category === 'laptops' && fitsUse(p, f.use));
     if (f.instock) r = r.filter((p) => p.stock > 0);
     const sorted = sortProducts(r, sort === 'relevance' && !q ? 'popular' : sort);
@@ -103,10 +113,11 @@ export default function Shop({ deals }) {
       cond: count((p) => p.condition),
       cpu: count((p) => cpuFamily(p.specs?.processor)),
       ram: count((p) => parseGb(p.specs?.ram) || null),
+      gen: count((p) => (p.category === 'laptops' ? generationOf(p) : null)),
     };
   }, [base]);
 
-  const activeCount = f.brand.length + f.cond.length + (f.price ? 1 : 0) + f.ram.length + f.storage.length + f.cpu.length + (f.use ? 1 : 0) + (f.instock ? 1 : 0) - (brandParam ? 1 : 0);
+  const activeCount = f.brand.length + f.cond.length + (f.price ? 1 : 0) + f.ram.length + f.storage.length + f.cpu.length + f.gen.length + (f.use ? 1 : 0) + (f.instock ? 1 : 0) - (brandParam ? 1 : 0);
 
   const title = q ? `Results for “${q}”` : deals ? 'Hot deals' : category ? category.name : brandParam ? decodeURIComponent(brandParam) : f.cat === 'accessories' ? 'Accessories' : f.use ? USE_CASES.find((u) => u.key === f.use)?.label + ' laptops' : 'All products';
 
@@ -158,6 +169,11 @@ export default function Shop({ deals }) {
               {STORAGE_OPTS.map((r) => <button key={r} onClick={() => toggleIn('storage', f.storage, r)} className={f.storage.includes(r) ? 'chip-on' : 'chip-off'}>{r >= 1024 ? '1TB' : `${r}GB`}</button>)}
             </div>
           </Group>
+          {Object.keys(facets.gen).length > 0 && (
+            <Group title="Generation">
+              {Object.entries(facets.gen).sort((a, b) => genRank(b[0]) - genRank(a[0])).map(([g, n]) => <Check key={g} label={g} count={n} checked={f.gen.includes(g)} onChange={() => toggleIn('gen', f.gen, g)} />)}
+            </Group>
+          )}
           {Object.keys(facets.cpu).length > 0 && (
             <Group title="Processor" defaultOpen={false}>
               {Object.entries(facets.cpu).sort().map(([c, n]) => <Check key={c} label={c} count={n} checked={f.cpu.includes(c)} onChange={() => toggleIn('cpu', f.cpu, c)} />)}
@@ -178,6 +194,7 @@ export default function Shop({ deals }) {
     ...f.ram.map((r) => ({ k: 'ram', v: r, label: `${r}GB RAM` })),
     ...f.storage.map((r) => ({ k: 'storage', v: r, label: `${r >= 1024 ? '1TB' : r + 'GB'} SSD` })),
     ...f.cpu.map((c) => ({ k: 'cpu', v: c, label: c })),
+    ...f.gen.map((g) => ({ k: 'gen', v: g, label: g })),
     ...(f.use ? [{ k: 'use', v: f.use, label: USE_CASES.find((u) => u.key === f.use)?.label }] : []),
     ...(f.instock ? [{ k: 'instock', v: true, label: 'In stock' }] : []),
   ];

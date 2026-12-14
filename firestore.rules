@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Gadgets Hub — Firestore security rules.
+// Jat Gadgets — Firestore security rules.
 // Roles live on /users/{uid}.role; minor admins get a `permissions` list.
 // The very first owner is bootstrapped through /meta/owner (first claim wins).
 service cloud.firestore {
@@ -17,6 +17,7 @@ service cloud.firestore {
     }
     function can(p) { return isOwner() || (isStaff() && p in me().get('permissions', [])); }
     function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function payDiff() { return request.resource.data.payment.diff(resource.data.payment).affectedKeys(); }
 
     // ---------------------------------------------------------------- catalogue
     match /products/{id} {
@@ -65,11 +66,18 @@ service cloud.firestore {
             && resource.data.payment.status == 'pending'
             && request.resource.data.payment.status == 'paid'
             && request.resource.data.payment.method == 'paystack'
-            && resource.data.payment.method == 'paystack')
-        // customer submits a manual MoMo transaction ID
+            && resource.data.payment.method == 'paystack'
+            && payDiff().hasOnly(['status', 'reference', 'paidAt'])
+            && request.resource.data.payment.reference is string
+            && request.resource.data.payment.reference.size() <= 100)
+        // customer submits a manual MoMo transaction ID (only that field, while unpaid)
         || (changed().hasOnly(['payment'])
-            && request.resource.data.payment.status == resource.data.payment.status
-            && request.resource.data.payment.method == resource.data.payment.method)
+            && payDiff().hasOnly(['customerReference', 'referenceAt'])
+            && resource.data.payment.status == 'pending'
+            && resource.data.status in ['pending', 'confirmed', 'processing']
+            && request.resource.data.payment.customerReference is string
+            && request.resource.data.payment.customerReference.size() > 0
+            && request.resource.data.payment.customerReference.size() <= 60)
         // signed-in customer cancels while still pending
         || (signedIn() && resource.data.userId == request.auth.uid
             && resource.data.status == 'pending'

@@ -5,6 +5,7 @@ import { getProduct, saveProduct, deleteProduct, logActivity } from '../../lib/a
 import { useStore } from '../../context/StoreContext';
 import { CONDITIONS, SPEC_FIELDS, USE_CASES } from '../../lib/constants';
 import { money, slugify } from '../../lib/format';
+import { deriveGeneration } from '../../lib/search';
 import { ImageUploader, PageHeader } from '../components/kit';
 import { Field, Toggle, PageLoader, Spinner, cx } from '../../components/ui';
 import { toast } from '../../store';
@@ -15,7 +16,14 @@ const BLANK = {
 };
 
 const BRAND_SUGGESTIONS = ['HP', 'Dell', 'Lenovo', 'Apple', 'ASUS', 'Acer', 'Microsoft', 'Samsung', 'MSI', 'Toshiba', 'Logitech', 'Anker', 'Sony', 'JBL', 'Oraimo', 'TP-Link', 'SanDisk', 'Kingston'];
-const SPEC_HINTS = { processor: 'Intel Core i5-1135G7', ram: '16GB DDR4', storage: '512GB NVMe SSD', display: '14" Full HD IPS', graphics: 'Intel Iris Xe', os: 'Windows 11 Pro', battery: 'Up to 9 hours', weight: '1.4 kg', ports: 'USB-C, HDMI, 2× USB-A', keyboard: 'Backlit' };
+const SPEC_HINTS = { processor: 'Intel Core i5-1135G7', generation: '11th Gen Intel', ram: '16GB DDR4', storage: '512GB NVMe SSD', display: '14" Full HD IPS', graphics: 'Intel Iris Xe', os: 'Windows 11 Pro', battery: 'Up to 9 hours', weight: '1.4 kg', ports: 'USB-C, HDMI, 2× USB-A', keyboard: 'Backlit' };
+
+const GEN_SUGGESTIONS = [
+  ...[6, 7, 8, 10, 11, 12, 13, 14].map((n) => `${n}th Gen Intel`),
+  'Intel Core Ultra Series 1', 'Intel Core Ultra Series 2',
+  'Apple M1', 'Apple M2', 'Apple M3', 'Apple M4',
+  'Ryzen 3000 series', 'Ryzen 5000 series', 'Ryzen 7000 series', 'Ryzen 8000 series',
+];
 
 function Section({ title, desc, children }) {
   return (
@@ -57,6 +65,7 @@ export default function ProductEditor() {
   const setSpec = (k, v) => set('specs', { ...p.specs, [k]: v });
   const margin = Number(p.price) && Number(p.costPrice) ? Number(p.price) - Number(p.costPrice) : null;
   const isLaptop = p.category === 'laptops';
+  const detectedGen = deriveGeneration(p.specs?.processor);
 
   const save = async (e) => {
     e?.preventDefault();
@@ -133,7 +142,15 @@ export default function ProductEditor() {
           <Section title={isLaptop ? 'Specifications' : 'Details'} desc="Shown in the spec table and used for search and filters.">
             <div className="grid gap-4 sm:grid-cols-2">
               {SPEC_FIELDS.filter((f) => isLaptop || ['storage', 'display', 'ports', 'battery', 'weight'].includes(f.key)).map((f) => (
-                <Field key={f.key} label={f.label}><input className="input" value={p.specs?.[f.key] || ''} onChange={(e) => setSpec(f.key, e.target.value)} placeholder={SPEC_HINTS[f.key]} /></Field>
+                f.key === 'generation' ? (
+                  <Field key={f.key} label="Generation"
+                    hint={detectedGen ? <>Detected from processor: <b>{detectedGen}</b>{p.specs?.generation !== detectedGen && <button type="button" className="ml-2 font-semibold text-navy-600 underline" onClick={() => setSpec('generation', detectedGen)}>Use this</button>}</> : 'e.g. 11th Gen Intel, Apple M2, Ryzen 7000 series'}>
+                    <input className="input" list="gens" value={p.specs?.generation || ''} onChange={(e) => setSpec('generation', e.target.value)} placeholder={detectedGen || SPEC_HINTS.generation} />
+                    <datalist id="gens">{GEN_SUGGESTIONS.map((g) => <option key={g} value={g} />)}</datalist>
+                  </Field>
+                ) : (
+                  <Field key={f.key} label={f.label}><input className="input" value={p.specs?.[f.key] || ''} onChange={(e) => setSpec(f.key, e.target.value)} placeholder={SPEC_HINTS[f.key]} /></Field>
+                )
               ))}
             </div>
           </Section>

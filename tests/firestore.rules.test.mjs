@@ -68,6 +68,15 @@ await t('customer cancels own pending order', () => assertSucceeds(updateDoc(doc
 await t('guest cannot cancel', () => assertFails(updateDoc(doc(anon, 'orders/GH-G1'), { status: 'cancelled', timeline: [], updatedAt: Timestamp.now() })));
 await t('cod order cannot be self-marked paid', () => assertFails(updateDoc(doc(anon, 'orders/GH-G1'), { 'payment.status': 'paid' })));
 await t('guest adds momo reference', () => assertSucceeds(updateDoc(doc(anon, 'orders/GH-G1'), { 'payment.customerReference': 'TX123' })));
+await t('guest momo reference with timestamp', () => assertSucceeds(updateDoc(doc(anon, 'orders/GH-G1'), { 'payment.customerReference': 'TX124', 'payment.referenceAt': Timestamp.now() })));
+await t('cannot rewrite other payment fields', () => assertFails(updateDoc(doc(anon, 'orders/GH-G1'), { 'payment.momoNumber': '0200000000' })));
+await t('cannot sneak a field in with momo reference', () => assertFails(updateDoc(doc(anon, 'orders/GH-G1'), { 'payment.customerReference': 'TX1', 'payment.amount': 1 })));
+await t('momo reference length capped', () => assertFails(updateDoc(doc(anon, 'orders/GH-G1'), { 'payment.customerReference': 'x'.repeat(61) })));
+await t('cannot change reference on a paid order', () => assertFails(updateDoc(doc(anon, 'orders/GH-EXIST'), { 'payment.customerReference': 'TX9' })));
+await t('paystack paid cannot touch other payment fields', async () => {
+  await env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'orders/GH-PS2'), { userId: null, status: 'pending', total: 100, items: [{ productId: 'p1', qty: 1 }], payment: { method: 'paystack', status: 'pending' } }));
+  await assertFails(updateDoc(doc(anon, 'orders/GH-PS2'), { 'payment.status': 'paid', 'payment.reference': 'r', 'payment.method': 'paystack', 'payment.amount': 1 }));
+});
 await t('staff updates order status', () => assertSucceeds(updateDoc(doc(sales, 'orders/GH-G1'), { status: 'confirmed' })));
 await t('only owner deletes orders', async () => { await assertFails(deleteDoc(doc(mgr, 'orders/GH-G1'))); await assertSucceeds(deleteDoc(doc(owner, 'orders/GH-G1'))); });
 

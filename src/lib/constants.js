@@ -1,3 +1,11 @@
+export const BRAND = {
+  name: 'Jat Gadgets',
+  short: 'Jat Gadgets',
+  tagline: 'Where Tech Meets Trust',
+  logo: '/logo.png',
+  icon: '/icon.png',
+};
+
 export const CONDITIONS = [
   { value: 'new', label: 'Brand New', short: 'New', tone: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
   { value: 'uk-used', label: 'UK / US Used', short: 'UK Used', tone: 'bg-sky-50 text-sky-700 ring-sky-200' },
@@ -59,6 +67,7 @@ export const USE_CASES = [
 
 export const SPEC_FIELDS = [
   { key: 'processor', label: 'Processor' },
+  { key: 'generation', label: 'Generation' },
   { key: 'ram', label: 'RAM' },
   { key: 'storage', label: 'Storage' },
   { key: 'display', label: 'Display' },

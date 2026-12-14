@@ -13,9 +13,9 @@ export default function Footer() {
       <div className="kente-strip h-1.5 opacity-90" />
       <div className="container-x grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2">
-            <img src="/icon.png" alt="" className="h-11 w-11 rounded-xl bg-white p-0.5" />
-            <span className="font-display text-xl font-bold tracking-wide text-white">GADGETS <span className="text-brand-400">HUB</span></span>
+          <div className="flex items-center gap-3">
+            <img src="/logo.png" alt="Jat Gadgets" className="h-16 w-auto rounded-2xl bg-white p-1.5" />
+            <span className="text-[11px] font-bold uppercase leading-tight tracking-[.18em] text-brand-300">Where tech<br />meets trust</span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-slate-400">
             Genuine laptops and accessories, honest prices and real warranty. Proudly Ghanaian, delivering to all 16 regions.

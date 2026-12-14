@@ -42,7 +42,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
 }
 
 /** Multi-image uploader to Cloudinary with progress, reorder and URL paste. */
-export function ImageUploader({ images = [], onChange, folder = 'gadgets-hub/products', max = 10, single = false }) {
+export function ImageUploader({ images = [], onChange, folder = 'jat-gadgets/products', max = 10, single = false }) {
   const input = useRef();
   const [uploads, setUploads] = useState([]);
   const [drag, setDrag] = useState(false);

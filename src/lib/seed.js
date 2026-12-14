@@ -74,7 +74,7 @@ export const SEED_PRODUCTS = [
     images: [{ url: u('1585792180666-f7347c490ee2') }], specs: {}, highlights: ['Genuine HP', 'Works with most USB-C laptops'], description: 'Original 65W USB-C power adapter.' },
   { name: 'Anker 20,000mAh Power Bank (PD 65W)', brand: 'Anker', category: 'chargers-power', condition: 'new', price: 850, stock: 14, soldCount: 37, active: true, featured: true,
     images: [{ url: u('1609091839311-d5365f9ff1c5') }], specs: {}, highlights: ['Charges laptops via USB-C', 'Beat the lights-off'], description: 'Keep your laptop and phone running during power outages.' },
-  { name: 'Water-resistant Laptop Backpack 15.6"', brand: 'Gadgets Hub', category: 'bags-sleeves', condition: 'new', price: 250, compareAtPrice: 320, stock: 30, soldCount: 66, active: true,
+  { name: 'Water-resistant Laptop Backpack 15.6"', brand: "Jat Gadgets", category: "bags-sleeves", condition: 'new', price: 250, compareAtPrice: 320, stock: 30, soldCount: 66, active: true,
     images: [{ url: u('1553062407-98eeb64c6a62') }], specs: {}, highlights: ['Padded laptop compartment', 'USB charging port'], description: 'Durable, comfortable backpack for school and work.' },
   { name: 'Logitech M185 Wireless Mouse', brand: 'Logitech', category: 'mice-keyboards', condition: 'new', price: 140, stock: 40, soldCount: 120, active: true,
     images: [{ url: u('1527864550417-7fd91fc51a46') }], specs: {}, highlights: ['12-month battery', 'Plug-and-play nano receiver'], description: 'Reliable wireless mouse.' },
